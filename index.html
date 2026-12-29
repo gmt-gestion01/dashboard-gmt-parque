@@ -122,6 +122,55 @@
             .detail-section { overflow-x: auto; }
             .detail-header, .asesor-row { min-width: 1250px; }
         }
+
+        /* Adaptación para celulares y tabletas */
+        html { -webkit-text-size-adjust: 100%; }
+        body { width: 100%; overflow-x: hidden; }
+        .chart-wrap, .chart-wrap-trend { min-width: 0; }
+        .detail-section { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .detail-header, .asesor-row { min-width: 1250px; }
+        .days-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .day-row { min-width: 980px; }
+        .file-upload { max-width: 100%; }
+        .file-upload .custom-file-btn { touch-action: manipulation; }
+        button, input, label { touch-action: manipulation; }
+        @media (max-width: 768px) {
+            body { padding: 10px; gap: 12px; }
+            .glass { border-radius: 18px; }
+            .header { padding: 16px; align-items: stretch; gap: 14px; }
+            .title-section h1 { font-size: clamp(1.25rem, 5vw, 1.65rem); }
+            .title-section p { font-size: .78rem; }
+            .file-upload { width: 100%; justify-content: space-between; padding: 8px 10px 8px 14px; border-radius: 16px; gap: 8px; }
+            .file-upload .custom-file-btn { padding: 10px 13px; font-size: .8rem; white-space: nowrap; }
+            .filters-panel { padding: 14px; gap: 13px; }
+            .filter-group { align-items: flex-start; gap: 8px; }
+            .filter-group > span { min-width: 100%; font-size: .72rem; }
+            .checkbox-list { gap: 7px; }
+            .checkbox-item { padding: 8px 10px; font-size: .78rem; }
+            .day-filter-actions { width: 100%; }
+            .filter-action { padding: 9px 11px; font-size: .72rem; }
+            .day-selection-status { align-self: center; }
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+            .kpi-card { border-radius: 16px; padding: 13px 12px; min-width: 0; }
+            .kpi-label { font-size: .64rem; letter-spacing: .5px; }
+            .kpi-value { font-size: clamp(1.2rem, 5vw, 1.55rem); overflow-wrap: anywhere; }
+            .kpi-sub { font-size: .65rem; }
+            .charts-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+            .chart-card, .chart-card:has(.chart-wrap-trend) { min-height: 270px; padding: 14px 12px 12px; border-radius: 18px; }
+            .chart-card h3 { font-size: .78rem; line-height: 1.35; }
+            .chart-wrap { min-height: 215px; }
+            .chart-wrap-trend { min-height: 235px; }
+            .detail-section { border-radius: 18px; }
+            .detail-header { border-radius: 18px 18px 0 0; }
+            .loading-msg { padding: 25px 12px; }
+        }
+        @media (max-width: 380px) {
+            body { padding: 7px; }
+            .kpi-grid { grid-template-columns: 1fr 1fr; }
+            .kpi-card { padding: 11px 9px; }
+            .checkbox-item { font-size: .72rem; }
+        }
+
         .loading-msg { text-align: center; padding: 40px; color: #f2f7ff; font-size: 1rem; font-weight: 500; text-shadow: 0 1px 3px rgba(10, 20, 40, 0.55); }
     </style>
 </head>
@@ -146,6 +195,7 @@
         <!-- Botón visual que dispara el click del input -->
         <span class="custom-file-btn" onclick="document.getElementById('excelFile').click()">📂 Subir Excel</span>
     </div>
+    <div id="dataStatus" role="status" aria-live="polite" style="width:100%;font-size:.78rem;color:#e8f1ff;padding:0 4px">Preparando datos…</div>
 </div>
 
 <!-- 2. Panel de filtros. Los divs se llenan dinámicamente con JS -->
@@ -214,7 +264,7 @@
 </div>
 
 <!-- 5. Tabla de asesores con detalle desplegable -->
-<div class="detail-section glass">
+<div class="detail-section glass" aria-label="Tabla de asesores; desliza horizontalmente para ver todas las columnas">
     <div class="detail-header">
         <div>Asesor</div>
         <div>Ventas</div>
@@ -840,12 +890,17 @@ VANTA.CELLS({
             });
         }
 
-        window.addEventListener('resize', () => {
+        function resizeAllCharts() {
             if (chartVentasCampana) chartVentasCampana.resize();
             if (chartGestion) chartGestion.resize();
             if (chartHoras) chartHoras.resize();
             if (window.__weeklyKpiCharts) Object.values(window.__weeklyKpiCharts).forEach(chart => chart.resize());
-        });
+        }
+        window.addEventListener('resize', resizeAllCharts, { passive: true });
+        if ('ResizeObserver' in window) {
+            const dashboardObserver = new ResizeObserver(() => resizeAllCharts());
+            document.querySelectorAll('.chart-wrap').forEach(el => dashboardObserver.observe(el));
+        }
 
         /* =========================================
            BLOQUE DE DETALLE POR ASESOR
@@ -1038,30 +1093,22 @@ VANTA.CELLS({
             renderAsesorDetail();
         }
 
-        // NUEVO: Procesa un buffer de Excel (reutilizable para carga manual y automática)
-        function procesarExcelBuffer(buffer) {
-            const data = new Uint8Array(buffer);
-            // Leemos el archivo
-            const workbook = XLSX.read(data, { type: 'array', cellDates: false });
+        // Procesa el Excel tanto si se carga manualmente como si viene del repositorio.
+        function processExcelArrayBuffer(buffer, sourceName) {
+            const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array', cellDates: false });
+            if (!workbook.SheetNames.length) throw new Error('El Excel no contiene hojas.');
             const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-            // Convertimos la hoja a un arreglo JSON de arreglos
             const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '', raw: true });
+            if (jsonData.length < 2) throw new Error('El archivo no contiene datos suficientes.');
 
-            if (jsonData.length < 2) {
-                alert('El archivo no contiene datos suficientes.');
-                return;
-            }
-
-            // Mapeo flexible de columnas basado en nombres
             const headers = jsonData[0].map(h => (h || '').toString().trim().toLowerCase());
             const findCol = (names) => {
-                for (let name of names) {
+                for (const name of names) {
                     const idx = headers.findIndex(h => h.includes(name));
                     if (idx !== -1) return idx;
                 }
                 return -1;
             };
-
             const colFecha = findCol(['fecha']);
             const colSemana = findCol(['semana']);
             const colAgente = findCol(['agente']);
@@ -1073,94 +1120,86 @@ VANTA.CELLS({
             const colLogueo = findCol(['horas logueo', 'logueo']);
             const colSpeaking = findCol(['speaking time', 'speaking']);
             const colProductivas = findCol(['horas productivas', 'productivas']);
-            const colDisponible = findCol(['tiempo en disponible', 'disponible']); 
+            const colDisponible = findCol(['tiempo en disponible', 'disponible']);
             const colCampana = findCol(['nombre de campaña', 'campaña', 'campana']);
+            if (colAgente === -1 || colFecha === -1 || colSemana === -1) {
+                throw new Error('No se encontraron las columnas obligatorias: Agente, Fecha y Semana.');
+            }
 
             const newData = [];
-            // Iteramos sobre las filas (empezando en 1 para saltar el encabezado)
             for (let i = 1; i < jsonData.length; i++) {
                 const row = jsonData[i];
-                if (!row || row.length === 0) continue;
-                const agente = row[colAgente]?.toString().trim();
-                if (!agente) continue; // Si no hay agente, saltamos la fila
-
-                // Procesamos la fecha (puede venir como número de Excel)
+                if (!row || !row.length) continue;
+                const agente = colAgente >= 0 ? row[colAgente]?.toString().trim() : '';
+                if (!agente) continue;
                 let fecha = row[colFecha];
                 if (fecha instanceof Date && !isNaN(fecha.getTime())) {
                     fecha = `${String(fecha.getUTCDate()).padStart(2, '0')}/${String(fecha.getUTCMonth() + 1).padStart(2, '0')}/${fecha.getUTCFullYear()}`;
                 } else if (typeof fecha === 'number') {
                     const dateObj = XLSX.SSF.parse_date_code(fecha);
-                    fecha = `${String(dateObj.d).padStart(2, '0')}/${String(dateObj.m).padStart(2, '0')}/${dateObj.y}`;
-                } else {
-                    fecha = (fecha || '').toString().trim();
-                }
-
-                const semana = row[colSemana]?.toString().trim() || '';
-                const bpo = row[colBPO]?.toString().trim() || 'N/A';
-                const campana = colCampana !== -1 ? (row[colCampana]?.toString().trim() || 'N/A') : 'N/A';
-
-                // Empujamos el objeto limpio a nuestro arreglo
+                    fecha = dateObj ? `${String(dateObj.d).padStart(2, '0')}/${String(dateObj.m).padStart(2, '0')}/${dateObj.y}` : '';
+                } else fecha = (fecha || '').toString().trim();
+                const cell = (idx) => idx >= 0 ? row[idx] : '';
                 newData.push({
                     FECHA: fecha,
-                    SEMANA: semana,
+                    SEMANA: cell(colSemana)?.toString().trim() || '',
                     Agente: agente,
-                    BPO: bpo,
-                    Campana: campana,
-                    Ventas: parseFloat(row[colVentas]) || 0,
-                    Gestionados: parseFloat(row[colGestionados]) || 0,
-                    Tipificadas: parseFloat(row[colTipificadas]) || 0,
-                    TMO_mins: parseTime(row[colTMO]),
-                    Logueo_mins: parseTime(row[colLogueo]),
-                    Speaking_mins: colSpeaking !== -1 ? parseTime(row[colSpeaking]) : null,
-                    Productivas_mins: parseTime(row[colProductivas]),
-                    Disponible_mins: colDisponible !== -1 ? parseTime(row[colDisponible]) : 0
+                    BPO: cell(colBPO)?.toString().trim() || 'N/A',
+                    Campana: cell(colCampana)?.toString().trim() || 'N/A',
+                    Ventas: parseFloat(cell(colVentas)) || 0,
+                    Gestionados: parseFloat(cell(colGestionados)) || 0,
+                    Tipificadas: parseFloat(cell(colTipificadas)) || 0,
+                    TMO_mins: parseTime(cell(colTMO)),
+                    Logueo_mins: parseTime(cell(colLogueo)),
+                    Speaking_mins: colSpeaking !== -1 ? parseTime(cell(colSpeaking)) : null,
+                    Productivas_mins: parseTime(cell(colProductivas)),
+                    Disponible_mins: colDisponible !== -1 ? parseTime(cell(colDisponible)) : 0
                 });
             }
-
-            if (newData.length === 0) {
-                alert('No se encontraron filas válidas.');
-                return;
-            }
-
-            // Guardamos los datos y dibujamos todo
+            if (!newData.length) throw new Error('No se encontraron filas válidas en el Excel.');
             rawData = newData;
             renderFilters();
             applyFilters();
+            const status = document.getElementById('dataStatus');
+            if (status) status.textContent = `Datos cargados: ${sourceName} · ${newData.length.toLocaleString('es-MX')} registros`;
         }
 
-        // Maneja el evento de subir el archivo Excel (manual)
         function handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-
+            const status = document.getElementById('dataStatus');
+            if (status) status.textContent = `Procesando archivo: ${file.name}…`;
             const reader = new FileReader();
             reader.onload = (e) => {
-                procesarExcelBuffer(e.target.result);
+                try { processExcelArrayBuffer(e.target.result, file.name); }
+                catch (error) { alert(error.message || 'No fue posible leer el Excel.'); if (status) status.textContent = 'No se pudo actualizar la información.'; }
             };
+            reader.onerror = () => { alert('No fue posible leer el archivo seleccionado.'); };
             reader.readAsArrayBuffer(file);
         }
 
-        // NUEVO: Carga automática del Excel alojado junto al HTML
-        async function cargarExcelAutomatico(url) {
+        // En GitHub Pages se publica el Excel en /data/conexiones.xlsx.
+        // Cada semana basta con reemplazar ese archivo en el repositorio.
+        async function loadRepositoryData() {
+            const status = document.getElementById('dataStatus');
             try {
-                const resp = await fetch(url, { cache: 'no-store' });
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                const buffer = await resp.arrayBuffer();
-                procesarExcelBuffer(buffer);
-            } catch (err) {
-                console.warn('Carga automática falló:', err.message);
-                asesorListDiv.innerHTML = '<div class="loading-msg">No se pudo cargar "datos.xlsx" automáticamente.<br>Verifica que el archivo esté en el repositorio o usa el botón "Subir Excel".</div>';
+                if (status) status.textContent = 'Cargando información publicada…';
+                const response = await fetch('./data/conexiones.xlsx?v=' + Date.now(), { cache: 'no-store' });
+                if (!response.ok) throw new Error('No se encontró data/conexiones.xlsx en el repositorio.');
+                const buffer = await response.arrayBuffer();
+                processExcelArrayBuffer(buffer, 'conexiones.xlsx (repositorio)');
+            } catch (error) {
+                console.warn('Carga automática no disponible:', error);
+                if (status) status.textContent = 'Sube el Excel con “Subir Excel” o publica el archivo en data/conexiones.xlsx.';
             }
         }
 
-        // Inicializador: Escucha el input de subida de archivos y dispara la carga automática
+        // Inicializador: Escucha el input de subida de archivos
         function init() {
             document.getElementById('excelFile').addEventListener('change', handleFileUpload);
             document.getElementById('selectAllDays').addEventListener('click', () => setDaySelection(true));
             document.getElementById('clearDaySelection').addEventListener('click', () => setDaySelection(false));
-
-            // Carga automática del archivo datos.xlsx (debe estar en la raíz del repo)
-            cargarExcelAutomatico('datos.xlsx');
+            loadRepositoryData();
         }
 
         init();
