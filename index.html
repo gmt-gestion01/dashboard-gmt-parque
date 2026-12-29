@@ -6,18 +6,12 @@
     <title>Dashboard Glass · GMT Parque · Campañas</title>
     
     <!-- LIBRERÍAS EXTERNAS -->
-    <!-- Apache ECharts: Para dibujar las gráficas -->
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
-    <!-- SheetJS: Para leer los archivos de Excel (.xlsx) -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
     <style>
-        /* =========================================
-           ESTILOS GENERALES Y GLASSMORPHISM
-           ========================================= */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
 
-        /* Contenedor para fondo animado Vanta Cells */
         #vanta-bg {
             position: fixed;
             inset: 0;
@@ -27,7 +21,6 @@
             pointer-events: none;
         }
         
-        /* Fondo con gradiente menos oscuro */
         body { 
             background: radial-gradient(circle at 20% 30%, #3b5998, #1e2f54); 
             min-height: 100vh; 
@@ -38,7 +31,6 @@
             gap: 20px; 
         }
         
-        /* Efecto Vidrio (Glassmorphism) para las tarjetas */
         .glass { 
             background: rgba(255, 255, 255, 0.18); 
             backdrop-filter: blur(16px); 
@@ -48,18 +40,15 @@
             box-shadow: 0 15px 35px rgba(15, 25, 50, 0.25); 
         }
         
-        /* Encabezado principal */
         .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; padding: 16px 28px; }
         .title-section h1 { font-weight: 600; font-size: 1.9rem; background: linear-gradient(135deg, #ffffff, #e3efff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 4px rgba(10, 20, 40, 0.45)); }
         .title-section p { font-size: 0.85rem; color: #eef5ff; margin-top: 6px; font-weight: 500; text-shadow: 0 1px 3px rgba(10, 20, 40, 0.55); }
         
-        /* Botón de carga de Excel */
         .file-upload { display: flex; align-items: center; gap: 14px; background: rgba(15, 25, 45, 0.32); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 60px; padding: 8px 10px 8px 24px; border: 1px solid rgba(255, 255, 255, 0.36); color: #ffffff; font-weight: 500; text-shadow: 0 1px 2px rgba(10, 20, 40, 0.5); }
         .file-upload input { display: none; }
         .file-upload .custom-file-btn { background: rgba(65, 125, 255, 0.55); border: 1px solid rgba(225, 238, 255, 0.7); padding: 8px 20px; border-radius: 40px; font-size: 0.85rem; font-weight: 600; color: #ffffff; cursor: pointer; text-shadow: 0 1px 2px rgba(10, 20, 40, 0.45); }
         .file-upload .custom-file-btn:hover { background: rgba(80, 140, 255, 0.78); border-color: #ffffff; }
 
-        /* Panel de filtros (Campañas, Semanas, Días) */
         .filters-panel { display: flex; flex-direction: column; gap: 16px; padding: 20px 30px; border-radius: 32px; }
         .filter-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .filter-group span { font-size: 0.85rem; font-weight: 700; color: #f2f7ff; text-transform: uppercase; min-width: 110px; text-shadow: 0 1px 3px rgba(10, 20, 40, 0.55); }
@@ -73,14 +62,12 @@
         .filter-action:hover { background: rgba(100,160,255,.68); }
         .day-selection-status { color: #e2edff; font-size: .75rem; }
 
-        /* Sección de KPIs (Tarjetas superiores) */
         .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 18px; }
         .kpi-card { background: rgba(15, 25, 45, 0.26); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-radius: 28px; padding: 20px 18px; border: 1px solid rgba(255, 255, 255, 0.34); box-shadow: 0 12px 28px rgba(15, 25, 50, 0.22); }
         .kpi-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.2px; color: #e8f1ff; font-weight: 700; text-shadow: 0 1px 3px rgba(10, 20, 40, 0.55); }
         .kpi-value { font-size: 1.85rem; font-weight: 700; color: #ffffff; margin-top: 8px; text-shadow: 0 2px 6px rgba(10, 20, 40, 0.6); }
         .kpi-sub { font-size: 0.72rem; color: #dceaff; margin-top: 4px; font-weight: 500; letter-spacing: 0.5px; text-shadow: 0 1px 2px rgba(10, 20, 40, 0.5); }
 
-        /* Gráficas */
         .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
         .chart-card { padding: 18px 20px 16px; border-radius: 28px; min-height: 310px; display: flex; flex-direction: column; }
         .chart-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; color: #f5f9ff; text-transform: uppercase; text-shadow: 0 1px 3px rgba(10, 20, 40, 0.55); }
@@ -89,14 +76,12 @@
         .chart-wrap-trend { min-height: 300px; }
         .chart-wrap > div { width: 100% !important; height: 100% !important; }
 
-        /* Tabla de Asesores */
         .detail-section { border-radius: 30px; overflow: visible; position: relative; }
         .detail-header { display: grid; grid-template-columns: minmax(220px, 2fr) 0.7fr 0.8fr 0.8fr minmax(130px, 1.3fr) 0.8fr 0.9fr 0.85fr 0.85fr 0.9fr 0.9fr 0.85fr 1.15fr; padding: 16px 22px; background: rgba(15, 25, 45, 0.34); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #f4f8ff; border-bottom: 1px solid rgba(255, 255, 255, 0.28); border-radius: 30px 30px 0 0; text-shadow: 0 1px 2px rgba(10, 20, 40, 0.55); }
         .asesor-row { display: grid; grid-template-columns: minmax(220px, 2fr) 0.7fr 0.8fr 0.8fr minmax(130px, 1.3fr) 0.8fr 0.9fr 0.85fr 0.85fr 0.9fr 0.9fr 0.85fr 1.15fr; padding: 0 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.18); cursor: pointer; align-items: center; }
         .asesor-row:hover { background: rgba(255, 255, 255, 0.14); }
         .asesor-row .cell { padding: 15px 0; font-size: 0.9rem; font-weight: 500; color: #ffffff; text-shadow: 0 1px 3px rgba(10, 20, 40, 0.55); }
         
-        /* Desplegable de días por asesor */
         .toggle-icon { font-size: 0.9rem; transition: transform 0.2s; opacity: 0.9; margin-right: 6px; display: inline-block; color: #ffffff; }
         .toggle-icon.open { transform: rotate(90deg); }
         .days-container { display: none; background: rgba(15, 25, 45, 0.32); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); margin: 6px 22px 16px 22px; padding: 12px 18px; border-left: 3px solid #96c2ff; border-radius: 20px; }
@@ -105,72 +90,20 @@
         .day-row.header { font-weight: 700; color: #ffffff; border-bottom: 1px solid rgba(255, 255, 255, 0.4); }
         .badge { background: rgba(15, 25, 45, 0.42); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 40px; padding: 2px 8px; font-size: 0.72rem; font-weight: 600; color: #ffffff; }
 
-        /* Semáforo de Estatus (Bueno, Regular, Oportunidad) */
         .status-cell { display: flex; align-items: center; min-height: 48px; position: relative; }
         .status-pill { position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 30px; padding: 6px 10px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; cursor: help; border: 1px solid transparent; z-index: 2; text-shadow: 0 1px 2px rgba(10, 20, 40, 0.45); }
         .status-pill.good { color: #e6fff2; background: rgba(25, 165, 95, .48); border-color: rgba(135, 245, 190, .75); }
         .status-pill.regular { color: #fff6dc; background: rgba(210, 130, 15, .52); border-color: rgba(255, 210, 115, .75); }
         .status-pill.opportunity { color: #ffe8e8; background: rgba(205, 45, 45, .52); border-color: rgba(255, 145, 145, .75); }
         
-        /* Tooltip flotante para el estatus */
         .status-pill::after { content: attr(data-tooltip); position: absolute; left: 0; bottom: calc(100% + 12px); transform: translateY(5px); width: 320px; max-width: min(320px, 75vw); min-width: 250px; white-space: pre-line; text-align: left; line-height: 1.45; font-size: 0.76rem; font-weight: 400; color: #f8fbff; background: rgba(18, 30, 56, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 12px; padding: 11px 13px; box-shadow: 0 10px 28px rgba(15, 25, 50, 0.45); opacity: 0; visibility: hidden; pointer-events: none; z-index: 50; transition: opacity .16s ease, transform .16s ease; text-shadow: none; }
         .status-pill::before { content: ''; position: absolute; left: 18px; bottom: calc(100% + 2px); transform: none; border: 5px solid transparent; border-top-color: rgba(18, 30, 56, 0.96); opacity: 0; visibility: hidden; z-index: 51; }
         .status-pill:hover::after, .status-pill:hover::before { opacity: 1; visibility: visible; transform: translateY(0); }
 
-        /* Responsive para pantallas pequeñas */
         @media (max-width: 1100px) {
             .detail-section { overflow-x: auto; }
             .detail-header, .asesor-row { min-width: 1250px; }
         }
-
-        /* Adaptación para celulares y tabletas */
-        html { -webkit-text-size-adjust: 100%; }
-        body { width: 100%; overflow-x: hidden; }
-        .chart-wrap, .chart-wrap-trend { min-width: 0; }
-        .detail-section { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .detail-header, .asesor-row { min-width: 1250px; }
-        .days-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .day-row { min-width: 980px; }
-        .file-upload { max-width: 100%; }
-        .file-upload .custom-file-btn { touch-action: manipulation; }
-        button, input, label { touch-action: manipulation; }
-        @media (max-width: 768px) {
-            body { padding: 10px; gap: 12px; }
-            .glass { border-radius: 18px; }
-            .header { padding: 16px; align-items: stretch; gap: 14px; }
-            .title-section h1 { font-size: clamp(1.25rem, 5vw, 1.65rem); }
-            .title-section p { font-size: .78rem; }
-            .file-upload { width: 100%; justify-content: space-between; padding: 8px 10px 8px 14px; border-radius: 16px; gap: 8px; }
-            .file-upload .custom-file-btn { padding: 10px 13px; font-size: .8rem; white-space: nowrap; }
-            .filters-panel { padding: 14px; gap: 13px; }
-            .filter-group { align-items: flex-start; gap: 8px; }
-            .filter-group > span { min-width: 100%; font-size: .72rem; }
-            .checkbox-list { gap: 7px; }
-            .checkbox-item { padding: 8px 10px; font-size: .78rem; }
-            .day-filter-actions { width: 100%; }
-            .filter-action { padding: 9px 11px; font-size: .72rem; }
-            .day-selection-status { align-self: center; }
-            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-            .kpi-card { border-radius: 16px; padding: 13px 12px; min-width: 0; }
-            .kpi-label { font-size: .64rem; letter-spacing: .5px; }
-            .kpi-value { font-size: clamp(1.2rem, 5vw, 1.55rem); overflow-wrap: anywhere; }
-            .kpi-sub { font-size: .65rem; }
-            .charts-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
-            .chart-card, .chart-card:has(.chart-wrap-trend) { min-height: 270px; padding: 14px 12px 12px; border-radius: 18px; }
-            .chart-card h3 { font-size: .78rem; line-height: 1.35; }
-            .chart-wrap { min-height: 215px; }
-            .chart-wrap-trend { min-height: 235px; }
-            .detail-section { border-radius: 18px; }
-            .detail-header { border-radius: 18px 18px 0 0; }
-            .loading-msg { padding: 25px 12px; }
-        }
-        @media (max-width: 380px) {
-            body { padding: 7px; }
-            .kpi-grid { grid-template-columns: 1fr 1fr; }
-            .kpi-card { padding: 11px 9px; }
-            .checkbox-item { font-size: .72rem; }
-        }
-
         .loading-msg { text-align: center; padding: 40px; color: #f2f7ff; font-size: 1rem; font-weight: 500; text-shadow: 0 1px 3px rgba(10, 20, 40, 0.55); }
     </style>
 </head>
@@ -178,11 +111,6 @@
 
 <div id="vanta-bg"></div>
 
-<!-- =========================================
-     ESTRUCTURA HTML (ESQUELETO)
-     ========================================= -->
-
-<!-- 1. Encabezado con el título y el botón de subida -->
 <div class="header glass">
     <div class="title-section">
         <h1>📊 GMT Parque · Operaciones</h1>
@@ -190,15 +118,11 @@
     </div>
     <div class="file-upload">
         <label for="excelFile">Actualizar datos</label>
-        <!-- Input real que está oculto por CSS -->
         <input type="file" id="excelFile" accept=".xlsx, .xls">
-        <!-- Botón visual que dispara el click del input -->
         <span class="custom-file-btn" onclick="document.getElementById('excelFile').click()">📂 Subir Excel</span>
     </div>
-    <div id="dataStatus" role="status" aria-live="polite" style="width:100%;font-size:.78rem;color:#e8f1ff;padding:0 4px">Preparando datos…</div>
 </div>
 
-<!-- 2. Panel de filtros. Los divs se llenan dinámicamente con JS -->
 <div class="filters-panel glass">
     <div class="filter-group">
         <span>Campañas (AD)</span>
@@ -208,7 +132,6 @@
         <span>Semanas</span>
         <div class="checkbox-list" id="semanaFilters"></div>
     </div>
-    <!-- Selector de días incorporado -->
     <div class="filter-group">
         <span>Días</span>
         <div class="checkbox-list" id="diaFilters"></div>
@@ -220,10 +143,8 @@
     </div>
 </div>
 
-<!-- 3. Contenedor vacío para las tarjetas de KPIs (lo llena el JS) -->
 <div class="kpi-grid" id="kpiContainer"></div>
 
-<!-- 4. Contenedores de las Gráficas -->
 <div class="charts-grid">
     <div class="chart-card glass">
         <h3>Ventas por Semana (Tendencia)</h3>
@@ -263,8 +184,7 @@
     </div>
 </div>
 
-<!-- 5. Tabla de asesores con detalle desplegable -->
-<div class="detail-section glass" aria-label="Tabla de asesores; desliza horizontalmente para ver todas las columnas">
+<div class="detail-section glass">
     <div class="detail-header">
         <div>Asesor</div>
         <div>Ventas</div>
@@ -280,8 +200,7 @@
         <div>Conv. / Gest.</div>
         <div>Estatus</div>
     </div>
-    <!-- Aquí se inyectan las filas de los asesores -->
-    <div id="asesorList"><div class="loading-msg">Esperando datos...</div></div>
+    <div id="asesorList"><div class="loading-msg">Cargando datos...</div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
@@ -303,38 +222,27 @@ VANTA.CELLS({
 </script>
 
 <script>
-    // Envolvemos todo en una función IIFE (Immediately Invoked Function Expression) 
-    // para no contaminar el scope global.
     (function() {
-        // Variables de estado
-        let rawData = []; // Datos originales del Excel
-        let filteredData = []; // Datos filtrados
+        let rawData = [];
+        let filteredData = [];
         let chartVentasCampana, chartGestion, chartHoras;
-        let chartTMO, chartLogueo, chartDisponible, chartConversion; // Gráficas semanales de KPI
+        let chartTMO, chartLogueo, chartDisponible, chartConversion;
 
-        // Referencias a los elementos del DOM
         const campanaFiltersDiv = document.getElementById('campanaFilters');
         const semanaFiltersDiv = document.getElementById('semanaFilters');
         const diaFiltersDiv = document.getElementById('diaFilters');
         const kpiContainer = document.getElementById('kpiContainer');
         const asesorListDiv = document.getElementById('asesorList');
 
-        /* =========================================
-           BLOQUE DE FUNCIONES DE FORMATO Y TIEMPO
-           ========================================= */
-        
-        // 1. parseTime: Recibe el dato crudo de Excel (número, string o Date) y lo convierte a MINUTOS.
-        // Es vital porque Excel guarda 1 hora como 0.041666 (fracción de día).
         function parseTime(val) {
             if (val === null || val === undefined || val === '') return null;
-            if (typeof val === 'number') return val * 1440; // Días a minutos
+            if (typeof val === 'number') return val * 1440;
             if (val instanceof Date && !isNaN(val.getTime())) {
                 return val.getUTCHours() * 60 + val.getUTCMinutes() + val.getUTCSeconds() / 60;
             }
             if (typeof val === 'string') {
                 const str = val.trim().toLowerCase();
                 if (!str) return null;
-                // Formato 12 horas (AM/PM)
                 if (str.includes('m.')) {
                     const isPM = str.includes('p.');
                     const clean = str.replace(/[a-záéíóúñ.\s]/gi, '');
@@ -346,23 +254,19 @@ VANTA.CELLS({
                         return h * 60 + m + s / 60;
                     }
                 }
-                // Formato HH:MM:SS
                 const match = str.match(/^(-)?(\d+):([0-5]?\d):([0-5]?\d(?:\.\d+)?)$/);
                 if (match) {
                     const sign = match[1] ? -1 : 1;
                     return sign * (Number(match[2]) * 60 + Number(match[3]) + Number(match[4]) / 60);
                 }
-                // Formato MM:SS
                 const shortMatch = str.match(/^(\d+):([0-5]?\d(?:\.\d+)?)$/);
                 if (shortMatch) return Number(shortMatch[1]) + Number(shortMatch[2]) / 60;
-                // String numérico
                 const num = Number(str.replace(',', '.'));
                 if (Number.isFinite(num)) return num * 1440;
             }
             return null;
         }
 
-        // 2. formatMinsToHM: Convierte minutos (ej. 500) a formato "8h 20m" para mostrar en pantalla.
         function formatMinsToHM(mins) {
             if (!mins || isNaN(mins)) return '0h 0m';
             const totalMins = Math.round(mins);
@@ -371,7 +275,6 @@ VANTA.CELLS({
             return `${h}h ${m}m`;
         }
 
-        // 3. formatMinsToTMO: Convierte minutos al formato de reloj "MM:SS" o "HH:MM:SS" para el TMO.
         function formatMinsToTMO(mins) {
             if (!mins || isNaN(mins) || mins <= 0) return '00:00';
             const totalSecs = Math.round(mins * 60);
@@ -382,11 +285,6 @@ VANTA.CELLS({
             return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
 
-        /* =========================================
-           BLOQUE DE FILTROS
-           ========================================= */
-
-        // Extrae valores únicos de una columna para crear los checkboxes. Ordena fechas si es necesario.
         function getUniqueValues(key) {
             return [...new Set(rawData.map(d => d[key]).filter(v => v && v !== 'N/A'))].sort((a, b) => {
                 if (key === 'FECHA') {
@@ -398,9 +296,7 @@ VANTA.CELLS({
             });
         }
 
-        // Dibuja los checkboxes en el HTML basándose en los datos
         function renderFilters() {
-            // Campañas
             const campanas = getUniqueValues('Campana');
             campanaFiltersDiv.innerHTML = '';
             campanas.forEach(camp => {
@@ -417,7 +313,6 @@ VANTA.CELLS({
                 campanaFiltersDiv.appendChild(label);
             });
 
-            // Semanas
             const semanas = getUniqueValues('SEMANA');
             semanaFiltersDiv.innerHTML = '';
             semanas.forEach(sem => {
@@ -434,7 +329,6 @@ VANTA.CELLS({
                 semanaFiltersDiv.appendChild(label);
             });
 
-            // Días (Fechas)
             const fechas = getUniqueValues('FECHA');
             diaFiltersDiv.innerHTML = '';
             fechas.forEach(fecha => {
@@ -474,13 +368,11 @@ VANTA.CELLS({
             applyFilters();
         }
 
-        // Obtiene los valores de los checkboxes que están seleccionados
         function getSelectedFilters(type) {
             const checkboxes = document.querySelectorAll(`input[data-filter-type="${type}"]:checked`);
             return Array.from(checkboxes).map(cb => cb.value);
         }
 
-        // Cruza los datos originales con los filtros seleccionados
         function applyFilters() {
             const selectedCampanas = getSelectedFilters('campana');
             const selectedSemanas = getSelectedFilters('semana');
@@ -494,23 +386,16 @@ VANTA.CELLS({
                 return matchCampana && matchSemana && matchDia;
             });
 
-            // Cada vez que se filtra, redibujamos todo el dashboard
             updateDashboard();
         }
 
-        /* =========================================
-           BLOQUE DE KPIs
-           ========================================= */
-
         function updateKPIs() {
-            // Sumatorias básicas
             const totalVentas = filteredData.reduce((sum, d) => sum + (d.Ventas || 0), 0);
             const totalGestionados = filteredData.reduce((sum, d) => sum + (d.Gestionados || 0), 0);
             const totalTipificadas = filteredData.reduce((sum, d) => sum + (d.Tipificadas || 0), 0);
             const totalLogueoMins = filteredData.reduce((sum, d) => sum + (Number.isFinite(d.Logueo_mins) ? d.Logueo_mins : 0), 0);
             const sphEquipo = totalLogueoMins > 0 ? totalVentas / (totalLogueoMins / 60) : 0;
 
-            // Promedios de tiempo: Filtramos solo los valores válidos (que no sean null) para no distorsionar el promedio
             const validTMO = filteredData.filter(d => Number.isFinite(d.TMO_mins));
             const avgTMO = validTMO.length ? validTMO.reduce((sum, d) => sum + d.TMO_mins, 0) / validTMO.length : 0;
 
@@ -523,10 +408,8 @@ VANTA.CELLS({
             const validDisp = filteredData.filter(d => Number.isFinite(d.Disponible_mins));
             const avgDisp = validDisp.length ? validDisp.reduce((sum, d) => sum + d.Disponible_mins, 0) / validDisp.length : 0;
             
-            // Tasa de conversión global
             const tasaConv = totalGestionados > 0 ? (totalVentas / totalGestionados) * 100 : 0;
 
-            // Inyectamos el HTML con los resultados formateados
             kpiContainer.innerHTML = `
                 <div class="kpi-card"><div class="kpi-label">Ventas totales</div><div class="kpi-value">${totalVentas.toLocaleString()}</div></div>
                 <div class="kpi-card"><div class="kpi-label">Gestionados</div><div class="kpi-value">${totalGestionados.toLocaleString()}</div></div>
@@ -544,11 +427,6 @@ VANTA.CELLS({
             `;
         }
 
-        /* =========================================
-           BLOQUE DE GRÁFICAS (APACHE ECHARTS)
-           ========================================= */
-
-        // Agrupa las ventas por semana para la primera gráfica
         function aggregateVentasBySemana(data) {
             const map = new Map();
             data.forEach(d => {
@@ -561,7 +439,6 @@ VANTA.CELLS({
                 .sort((a, b) => a.semana.localeCompare(b.semana, 'es', { numeric: true }));
         }
 
-        // Calcula una tendencia lineal a partir de los valores semanales
         function calculateTrend(values) {
             const n = values.length;
             if (n < 2) return values.map(() => null);
@@ -576,7 +453,6 @@ VANTA.CELLS({
             return xs.map(x => Math.max(0, +(intercept + slope * x).toFixed(2)));
         }
 
-        // Agrupa métricas por semana para la tendencia
         function aggregateBySemana(data) {
             const map = new Map();
             data.forEach(d => {
@@ -622,7 +498,6 @@ VANTA.CELLS({
             })).sort((a, b) => a.semana.localeCompare(b.semana, 'es', { numeric: true }));
         }
 
-        // Dibuja o redibuja las tres gráficas usando Apache ECharts
         function updateCharts() {
             const domVentas = document.getElementById('chartVentasCampana');
             const domGestion = document.getElementById('chartGestionTipi');
@@ -632,7 +507,6 @@ VANTA.CELLS({
             if (!chartGestion) chartGestion = echarts.init(domGestion);
             if (!chartHoras) chartHoras = echarts.init(domHoras);
 
-            // --- GRÁFICA 1: Ventas por Semana (Línea + tendencia) ---
             const aggVentasSem = aggregateVentasBySemana(filteredData);
             const ventasSemanales = aggVentasSem.map(d => d.ventas);
             const tendenciaVentas = calculateTrend(ventasSemanales);
@@ -640,10 +514,7 @@ VANTA.CELLS({
             chartVentasCampana.setOption({
                 grid: { top: 58, right: 22, left: 22, bottom: 44, containLabel: true },
                 legend: {
-                    bottom: 4,
-                    itemWidth: 14,
-                    itemHeight: 3,
-                    itemGap: 18,
+                    bottom: 4, itemWidth: 14, itemHeight: 3, itemGap: 18,
                     textStyle: { color: '#ffffff', fontWeight: 'bold', fontSize: 12 },
                     data: ['Ventas', 'Tendencia']
                 },
@@ -657,163 +528,102 @@ VANTA.CELLS({
                 xAxis: {
                     type: 'category',
                     data: aggVentasSem.map(d => d.semana),
-                    axisLine: { show: false },
-                    axisTick: { show: false },
+                    axisLine: { show: false }, axisTick: { show: false },
                     axisLabel: { color: '#ffffff', fontWeight: 'bold' }
                 },
-                yAxis: {
-                    type: 'value',
-                    show: false,
-                    min: 0
-                },
+                yAxis: { type: 'value', show: false, min: 0 },
                 series: [
                     {
-                        name: 'Ventas',
-                        type: 'line',
-                        smooth: 0.25,
-                        symbol: 'circle',
-                        symbolSize: 9,
+                        name: 'Ventas', type: 'line', smooth: 0.25,
+                        symbol: 'circle', symbolSize: 9,
                         data: ventasSemanales,
                         lineStyle: { color: '#8ecaff', width: 3 },
                         itemStyle: { color: '#8ecaff', borderColor: '#ffffff', borderWidth: 1.5 },
                         areaStyle: { color: 'rgba(110, 175, 255, 0.13)' },
                         label: {
-                            show: true,
-                            position: 'top',
-                            distance: 10,
-                            backgroundColor: 'rgba(18, 30, 56, 0.9)',
-                            borderRadius: 4,
-                            padding: [3, 6],
-                            color: '#ffffff',
-                            fontWeight: 'bold',
-                            fontSize: 11,
+                            show: true, position: 'top', distance: 10,
+                            backgroundColor: 'rgba(18, 30, 56, 0.9)', borderRadius: 4,
+                            padding: [3, 6], color: '#ffffff', fontWeight: 'bold', fontSize: 11,
                             formatter: params => Number(params.value).toLocaleString()
                         }
                     },
                     {
-                        name: 'Tendencia',
-                        type: 'line',
-                        smooth: false,
-                        symbol: 'none',
+                        name: 'Tendencia', type: 'line', smooth: false, symbol: 'none',
                         data: tendenciaVentas,
                         lineStyle: { color: '#ffd166', width: 2.5, type: 'dashed' },
-                        itemStyle: { color: '#ffd166' },
-                        label: { show: false }
+                        itemStyle: { color: '#ffd166' }, label: { show: false }
                     }
                 ]
             }, true);
 
-            // --- GRÁFICA 2: Tendencia Gestionados vs Tipificadas (Líneas) ---
             const aggSem = aggregateBySemana(filteredData);
             chartGestion.setOption({
                 grid: { top: 58, right: 22, left: 22, bottom: 44, containLabel: true },
                 legend: {
-                    bottom: 4,
-                    itemWidth: 12,
-                    itemHeight: 12,
-                    itemGap: 18,
-                    icon: 'rect',
+                    bottom: 4, itemWidth: 12, itemHeight: 12, itemGap: 18, icon: 'rect',
                     textStyle: { color: '#ffffff', fontWeight: 'bold', fontSize: 12 }
                 },
                 xAxis: {
-                    type: 'category',
-                    data: aggSem.map(d => d.semana),
-                    axisLine: { show: false },
-                    axisTick: { show: false },
+                    type: 'category', data: aggSem.map(d => d.semana),
+                    axisLine: { show: false }, axisTick: { show: false },
                     axisLabel: { color: '#ffffff', fontWeight: 'bold' }
                 },
-                yAxis: {
-                    type: 'value',
-                    show: false
-                },
+                yAxis: { type: 'value', show: false },
                 series: [
                     {
-                        name: 'Gestionados',
-                        type: 'line',
-                        smooth: 0.25,
-                        symbol: 'circle',
-                        symbolSize: 8,
+                        name: 'Gestionados', type: 'line', smooth: 0.25,
+                        symbol: 'circle', symbolSize: 8,
                         data: aggSem.map(d => d.gestionados),
                         lineStyle: { color: '#8ecaff', width: 2.5 },
                         itemStyle: { color: '#8ecaff' },
                         label: {
-                            show: true,
-                            position: 'top',
-                            distance: 10,
-                            backgroundColor: 'rgba(18, 30, 56, 0.9)',
-                            borderRadius: 4,
-                            padding: [3, 6],
-                            color: '#cbe6ff',
-                            fontWeight: 'bold',
-                            fontSize: 10,
+                            show: true, position: 'top', distance: 10,
+                            backgroundColor: 'rgba(18, 30, 56, 0.9)', borderRadius: 4,
+                            padding: [3, 6], color: '#cbe6ff', fontWeight: 'bold', fontSize: 10,
                             formatter: (params) => params.value ? Number(params.value).toLocaleString() : ''
                         }
                     },
                     {
-                        name: 'Tipificadas',
-                        type: 'line',
-                        smooth: 0.25,
-                        symbol: 'circle',
-                        symbolSize: 8,
+                        name: 'Tipificadas', type: 'line', smooth: 0.25,
+                        symbol: 'circle', symbolSize: 8,
                         data: aggSem.map(d => d.tipificadas),
                         lineStyle: { color: '#d4b8ff', width: 2.5 },
                         itemStyle: { color: '#d4b8ff' },
                         label: {
-                            show: true,
-                            position: 'bottom',
-                            distance: 10,
-                            backgroundColor: 'rgba(18, 30, 56, 0.9)',
-                            borderRadius: 4,
-                            padding: [3, 6],
-                            color: '#efe4ff',
-                            fontWeight: 'bold',
-                            fontSize: 10,
+                            show: true, position: 'bottom', distance: 10,
+                            backgroundColor: 'rgba(18, 30, 56, 0.9)', borderRadius: 4,
+                            padding: [3, 6], color: '#efe4ff', fontWeight: 'bold', fontSize: 10,
                             formatter: (params) => params.value ? Number(params.value).toLocaleString() : ''
                         }
                     }
                 ]
             }, true);
 
-            // --- GRÁFICA 3: Horas Productivas Promedio (Barras) ---
             chartHoras.setOption({
                 grid: { top: 28, right: 8, left: 4, bottom: 24, containLabel: true },
                 xAxis: {
-                    type: 'category',
-                    data: aggSem.map(d => d.semana),
-                    axisLine: { show: false },
-                    axisTick: { show: false },
+                    type: 'category', data: aggSem.map(d => d.semana),
+                    axisLine: { show: false }, axisTick: { show: false },
                     axisLabel: { color: '#ffffff', fontWeight: 'bold' }
                 },
-                yAxis: {
-                    type: 'value',
-                    show: false
-                },
+                yAxis: { type: 'value', show: false },
                 series: [{
-                    name: 'Horas productivas promedio',
-                    type: 'bar',
+                    name: 'Horas productivas promedio', type: 'bar',
                     data: aggSem.map(d => d.prodProm),
                     itemStyle: {
                         color: 'rgba(110, 235, 195, 0.82)',
-                        borderColor: '#ffffff',
-                        borderWidth: 1,
+                        borderColor: '#ffffff', borderWidth: 1,
                         borderRadius: [8, 8, 0, 0]
                     },
                     label: {
-                        show: true,
-                        position: 'top',
-                        distance: 6,
-                        backgroundColor: 'rgba(18, 30, 56, 0.75)',
-                        borderRadius: 4,
-                        padding: [2, 5],
-                        color: '#ffffff',
-                        fontWeight: 'bold',
-                        fontSize: 11,
+                        show: true, position: 'top', distance: 6,
+                        backgroundColor: 'rgba(18, 30, 56, 0.75)', borderRadius: 4,
+                        padding: [2, 5], color: '#ffffff', fontWeight: 'bold', fontSize: 11,
                         formatter: (params) => params.value ? Number(params.value).toFixed(1) + 'h' : ''
                     }
                 }]
             }, true);
 
-            // Gráficas semanales adicionales: promedios de tiempo y conversión.
             const metricCharts = [
                 { id: 'chartTMO', key: 'tmoProm', title: 'TMO promedio', color: '#ffbd69', format: v => formatMinsToTMO(v), chart: 'tmo' },
                 { id: 'chartLogueo', key: 'logueoProm', title: 'Logueo promedio', color: '#b8a1ff', format: v => `${Number(v).toFixed(1)} h`, chart: 'logueo' },
@@ -851,37 +661,27 @@ VANTA.CELLS({
                         }
                     },
                     xAxis: {
-                        type: 'category',
-                        data: aggSem.map(d => d.semana),
-                        axisLine: { show: false },
-                        axisTick: { show: false },
+                        type: 'category', data: aggSem.map(d => d.semana),
+                        axisLine: { show: false }, axisTick: { show: false },
                         axisLabel: { color: '#ffffff', fontWeight: 'bold' }
                     },
                     yAxis: { type: 'value', show: false, min: 0 },
                     series: [
                         {
-                            name: metric.title,
-                            type: 'line',
-                            smooth: 0.25,
-                            symbol: 'circle',
-                            symbolSize: 8,
+                            name: metric.title, type: 'line', smooth: 0.25,
+                            symbol: 'circle', symbolSize: 8,
                             data: values,
                             lineStyle: { color: metric.color, width: 2.8 },
                             itemStyle: { color: metric.color, borderColor: '#ffffff', borderWidth: 1 },
                             areaStyle: { opacity: 0.12, color: metric.color },
                             label: {
-                                show: true,
-                                position: 'top',
-                                color: '#ffffff',
-                                fontWeight: 'bold',
-                                fontSize: 10,
+                                show: true, position: 'top',
+                                color: '#ffffff', fontWeight: 'bold', fontSize: 10,
                                 formatter: params => metric.format(params.value)
                             }
                         },
                         {
-                            name: 'Tendencia',
-                            type: 'line',
-                            symbol: 'none',
+                            name: 'Tendencia', type: 'line', symbol: 'none',
                             data: trend,
                             lineStyle: { color: '#ffd166', width: 2, type: 'dashed' }
                         }
@@ -890,24 +690,14 @@ VANTA.CELLS({
             });
         }
 
-        function resizeAllCharts() {
+        window.addEventListener('resize', () => {
             if (chartVentasCampana) chartVentasCampana.resize();
             if (chartGestion) chartGestion.resize();
             if (chartHoras) chartHoras.resize();
             if (window.__weeklyKpiCharts) Object.values(window.__weeklyKpiCharts).forEach(chart => chart.resize());
-        }
-        window.addEventListener('resize', resizeAllCharts, { passive: true });
-        if ('ResizeObserver' in window) {
-            const dashboardObserver = new ResizeObserver(() => resizeAllCharts());
-            document.querySelectorAll('.chart-wrap').forEach(el => dashboardObserver.observe(el));
-        }
-
-        /* =========================================
-           BLOQUE DE DETALLE POR ASESOR
-           ========================================= */
+        });
 
         function renderAsesorDetail() {
-            // Agrupamos los datos por Agente
             const agenteMap = new Map();
             filteredData.forEach(d => {
                 if (!agenteMap.has(d.Agente)) {
@@ -923,7 +713,6 @@ VANTA.CELLS({
                 entry.gestionados += d.Gestionados || 0;
                 entry.tipificadas += d.Tipificadas || 0;
                 
-                // Sumamos minutos y contamos registros válidos para promediar
                 if (Number.isFinite(d.TMO_mins)) { entry.tmoMins += d.TMO_mins; entry.tmoCount++; }
                 if (Number.isFinite(d.Logueo_mins)) { entry.logueoMins += d.Logueo_mins; entry.logueoCount++; }
                 if (Number.isFinite(d.Speaking_mins)) { entry.speakingMins += d.Speaking_mins; entry.speakingCount++; }
@@ -935,17 +724,15 @@ VANTA.CELLS({
                 entry.dias.push(d);
             });
 
-            // Convertimos el Map a un Array y lo ordenamos por ventas descendentes
             const agentes = Array.from(agenteMap.values()).sort((a, b) => b.ventas - a.ventas);
 
-            // Calculamos la conversión individual y el promedio del equipo para el semáforo
             agentes.forEach(ag => {
                 ag.conversion = ag.gestionados > 0 ? (ag.ventas / ag.gestionados) * 100 : 0;
             });
             const totalGestionesEquipo = agentes.reduce((sum, ag) => sum + ag.gestionados, 0);
             const totalVentasEquipo = agentes.reduce((sum, ag) => sum + ag.ventas, 0);
             const promedioConversion = totalGestionesEquipo > 0 ? (totalVentasEquipo / totalGestionesEquipo) * 100 : 0;
-            const metaConversion = 4; // Meta del 4%
+            const metaConversion = 4;
 
             asesorListDiv.innerHTML = '';
 
@@ -957,7 +744,6 @@ VANTA.CELLS({
             agentes.forEach((ag, idx) => {
                 const containerId = `days-${idx}`;
                 
-                // Promedios individuales
                 const avgTMO = ag.tmoCount ? ag.tmoMins / ag.tmoCount : 0;
                 const avgLogueo = ag.logueoCount ? ag.logueoMins / ag.logueoCount : 0;
                 const avgSpeaking = ag.speakingCount ? ag.speakingMins / ag.speakingCount : null;
@@ -966,7 +752,6 @@ VANTA.CELLS({
                 const avgDisp = ag.dispCount ? ag.dispMins / ag.dispCount : 0;
                 const campanaStr = Array.from(ag.campanas).join(', ') || 'N/A';
 
-                // Lógica del Semáforo (Estatus)
                 let statusClass = 'opportunity';
                 let statusLabel = 'Oportunidad';
                 let statusReason = 'Está por debajo de la media de conversión del equipo y no alcanza la meta de 1 venta por cada 25 gestiones.';
@@ -981,9 +766,7 @@ VANTA.CELLS({
                     statusReason = 'Se encuentra en o por encima de la media del equipo, pero todavía no alcanza la meta de 1 venta por cada 25 gestiones.';
                 }
 
-                // Datos para el Tooltip
                 const ventasEsperadas = ag.gestionados / 25;
-                const diferenciaVentas = ag.ventas - ventasEsperadas;
                 const registrosPorVenta = ag.ventas > 0 ? (ag.gestionados / ag.ventas) : null;
                 const resultadoActual = ag.ventas > 0
                     ? `${ag.ventas.toLocaleString()} ventas por cada ${ag.gestionados.toLocaleString()} gestiones (1 venta cada ${registrosPorVenta.toFixed(1)} gestiones)`
@@ -1002,7 +785,6 @@ VANTA.CELLS({
                     `Media del equipo: ${promedioConversion.toFixed(2)}%\n` +
                     `Criterio: ${statusReason}`;
 
-                // Fila principal del asesor
                 const rowDiv = document.createElement('div');
                 rowDiv.className = 'asesor-row';
                 rowDiv.innerHTML = `
@@ -1021,7 +803,6 @@ VANTA.CELLS({
                     <div class="cell status-cell"><span class="status-pill ${statusClass}" data-tooltip="${tooltipText.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}">${statusLabel}</span></div>
                 `;
 
-                // Contenedor desplegable con los días
                 const daysDiv = document.createElement('div');
                 daysDiv.className = 'days-container';
                 daysDiv.id = containerId;
@@ -1033,7 +814,6 @@ VANTA.CELLS({
                     </div>
                 `;
 
-                // Ordenamos los días del asesor por fecha
                 const diasSorted = [...ag.dias].sort((a, b) => {
                     const [da, ma, ya] = (a.FECHA || '').split('/').map(Number);
                     const [db, mb, yb] = (b.FECHA || '').split('/').map(Number);
@@ -1060,11 +840,9 @@ VANTA.CELLS({
                     daysDiv.appendChild(dayRow);
                 });
 
-                // Lógica para abrir/cerrar el desplegable
                 const toggleIcon = rowDiv.querySelector('.toggle-icon');
                 rowDiv.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    // Cerramos los demás
                     document.querySelectorAll('.days-container.show').forEach(dc => {
                         if (dc.id !== containerId) {
                             dc.classList.remove('show');
@@ -1072,7 +850,6 @@ VANTA.CELLS({
                             if (otherRow) otherRow.querySelector('.toggle-icon')?.classList.remove('open');
                         }
                     });
-                    // Abrimos/cerramos el actual
                     daysDiv.classList.toggle('show');
                     toggleIcon.classList.toggle('open');
                 });
@@ -1082,33 +859,32 @@ VANTA.CELLS({
             });
         }
 
-        /* =========================================
-           BLOQUE DE INICIALIZACIÓN Y LECTURA DE EXCEL
-           ========================================= */
-
-        // Función central que actualiza los KPIs, Gráficas y Tabla
         function updateDashboard() {
             updateKPIs();
             updateCharts();
             renderAsesorDetail();
         }
 
-        // Procesa el Excel tanto si se carga manualmente como si viene del repositorio.
-        function processExcelArrayBuffer(buffer, sourceName) {
-            const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array', cellDates: false });
-            if (!workbook.SheetNames.length) throw new Error('El Excel no contiene hojas.');
+        function procesarExcelBuffer(buffer) {
+            const data = new Uint8Array(buffer);
+            const workbook = XLSX.read(data, { type: 'array', cellDates: false });
             const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
             const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '', raw: true });
-            if (jsonData.length < 2) throw new Error('El archivo no contiene datos suficientes.');
+
+            if (jsonData.length < 2) {
+                alert('El archivo no contiene datos suficientes.');
+                return;
+            }
 
             const headers = jsonData[0].map(h => (h || '').toString().trim().toLowerCase());
             const findCol = (names) => {
-                for (const name of names) {
+                for (let name of names) {
                     const idx = headers.findIndex(h => h.includes(name));
                     if (idx !== -1) return idx;
                 }
                 return -1;
             };
+
             const colFecha = findCol(['fecha']);
             const colSemana = findCol(['semana']);
             const colAgente = findCol(['agente']);
@@ -1120,86 +896,87 @@ VANTA.CELLS({
             const colLogueo = findCol(['horas logueo', 'logueo']);
             const colSpeaking = findCol(['speaking time', 'speaking']);
             const colProductivas = findCol(['horas productivas', 'productivas']);
-            const colDisponible = findCol(['tiempo en disponible', 'disponible']);
+            const colDisponible = findCol(['tiempo en disponible', 'disponible']); 
             const colCampana = findCol(['nombre de campaña', 'campaña', 'campana']);
-            if (colAgente === -1 || colFecha === -1 || colSemana === -1) {
-                throw new Error('No se encontraron las columnas obligatorias: Agente, Fecha y Semana.');
-            }
 
             const newData = [];
             for (let i = 1; i < jsonData.length; i++) {
                 const row = jsonData[i];
-                if (!row || !row.length) continue;
-                const agente = colAgente >= 0 ? row[colAgente]?.toString().trim() : '';
+                if (!row || row.length === 0) continue;
+                const agente = row[colAgente]?.toString().trim();
                 if (!agente) continue;
+
                 let fecha = row[colFecha];
                 if (fecha instanceof Date && !isNaN(fecha.getTime())) {
                     fecha = `${String(fecha.getUTCDate()).padStart(2, '0')}/${String(fecha.getUTCMonth() + 1).padStart(2, '0')}/${fecha.getUTCFullYear()}`;
                 } else if (typeof fecha === 'number') {
                     const dateObj = XLSX.SSF.parse_date_code(fecha);
-                    fecha = dateObj ? `${String(dateObj.d).padStart(2, '0')}/${String(dateObj.m).padStart(2, '0')}/${dateObj.y}` : '';
-                } else fecha = (fecha || '').toString().trim();
-                const cell = (idx) => idx >= 0 ? row[idx] : '';
+                    fecha = `${String(dateObj.d).padStart(2, '0')}/${String(dateObj.m).padStart(2, '0')}/${dateObj.y}`;
+                } else {
+                    fecha = (fecha || '').toString().trim();
+                }
+
+                const semana = row[colSemana]?.toString().trim() || '';
+                const bpo = row[colBPO]?.toString().trim() || 'N/A';
+                const campana = colCampana !== -1 ? (row[colCampana]?.toString().trim() || 'N/A') : 'N/A';
+
                 newData.push({
                     FECHA: fecha,
-                    SEMANA: cell(colSemana)?.toString().trim() || '',
+                    SEMANA: semana,
                     Agente: agente,
-                    BPO: cell(colBPO)?.toString().trim() || 'N/A',
-                    Campana: cell(colCampana)?.toString().trim() || 'N/A',
-                    Ventas: parseFloat(cell(colVentas)) || 0,
-                    Gestionados: parseFloat(cell(colGestionados)) || 0,
-                    Tipificadas: parseFloat(cell(colTipificadas)) || 0,
-                    TMO_mins: parseTime(cell(colTMO)),
-                    Logueo_mins: parseTime(cell(colLogueo)),
-                    Speaking_mins: colSpeaking !== -1 ? parseTime(cell(colSpeaking)) : null,
-                    Productivas_mins: parseTime(cell(colProductivas)),
-                    Disponible_mins: colDisponible !== -1 ? parseTime(cell(colDisponible)) : 0
+                    BPO: bpo,
+                    Campana: campana,
+                    Ventas: parseFloat(row[colVentas]) || 0,
+                    Gestionados: parseFloat(row[colGestionados]) || 0,
+                    Tipificadas: parseFloat(row[colTipificadas]) || 0,
+                    TMO_mins: parseTime(row[colTMO]),
+                    Logueo_mins: parseTime(row[colLogueo]),
+                    Speaking_mins: colSpeaking !== -1 ? parseTime(row[colSpeaking]) : null,
+                    Productivas_mins: parseTime(row[colProductivas]),
+                    Disponible_mins: colDisponible !== -1 ? parseTime(row[colDisponible]) : 0
                 });
             }
-            if (!newData.length) throw new Error('No se encontraron filas válidas en el Excel.');
+
+            if (newData.length === 0) {
+                alert('No se encontraron filas válidas.');
+                return;
+            }
+
             rawData = newData;
             renderFilters();
             applyFilters();
-            const status = document.getElementById('dataStatus');
-            if (status) status.textContent = `Datos cargados: ${sourceName} · ${newData.length.toLocaleString('es-MX')} registros`;
         }
 
         function handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const status = document.getElementById('dataStatus');
-            if (status) status.textContent = `Procesando archivo: ${file.name}…`;
+
             const reader = new FileReader();
             reader.onload = (e) => {
-                try { processExcelArrayBuffer(e.target.result, file.name); }
-                catch (error) { alert(error.message || 'No fue posible leer el Excel.'); if (status) status.textContent = 'No se pudo actualizar la información.'; }
+                procesarExcelBuffer(e.target.result);
             };
-            reader.onerror = () => { alert('No fue posible leer el archivo seleccionado.'); };
             reader.readAsArrayBuffer(file);
         }
 
-        // En GitHub Pages se publica el Excel en /data/conexiones.xlsx.
-        // Cada semana basta con reemplazar ese archivo en el repositorio.
-        async function loadRepositoryData() {
-            const status = document.getElementById('dataStatus');
+        async function cargarExcelAutomatico(url) {
             try {
-                if (status) status.textContent = 'Cargando información publicada…';
-                const response = await fetch('./data/conexiones.xlsx?v=' + Date.now(), { cache: 'no-store' });
-                if (!response.ok) throw new Error('No se encontró data/conexiones.xlsx en el repositorio.');
-                const buffer = await response.arrayBuffer();
-                processExcelArrayBuffer(buffer, 'conexiones.xlsx (repositorio)');
-            } catch (error) {
-                console.warn('Carga automática no disponible:', error);
-                if (status) status.textContent = 'Sube el Excel con “Subir Excel” o publica el archivo en data/conexiones.xlsx.';
+                const resp = await fetch(url, { cache: 'no-store' });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const buffer = await resp.arrayBuffer();
+                procesarExcelBuffer(buffer);
+            } catch (err) {
+                console.warn('Carga automática falló:', err.message);
+                asesorListDiv.innerHTML = '<div class="loading-msg">No se pudo cargar el archivo automáticamente.<br>Verifica que el archivo esté en el repositorio con el nombre correcto.</div>';
             }
         }
 
-        // Inicializador: Escucha el input de subida de archivos
         function init() {
             document.getElementById('excelFile').addEventListener('change', handleFileUpload);
             document.getElementById('selectAllDays').addEventListener('click', () => setDaySelection(true));
             document.getElementById('clearDaySelection').addEventListener('click', () => setDaySelection(false));
-            loadRepositoryData();
+
+            // Carga automática del archivo Excel del repositorio
+            cargarExcelAutomatico('CONEXIONES_PARQUE_DIC.xlsx');
         }
 
         init();
